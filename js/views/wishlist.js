@@ -102,14 +102,32 @@ export function renderWishlist(container, ctx) {
                       lastAutoPriceUpdates.length
                         ? `<div style="margin-bottom:0.9rem;padding:0.65rem 0.85rem;border:1px solid var(--ok);border-radius:8px;background:var(--ok-soft)">
                             <strong>Automatically updated ${lastAutoPriceUpdates.length} price${lastAutoPriceUpdates.length === 1 ? '' : 's'} from Amazon:</strong>
-                            <ul style="margin:0.35rem 0 0;padding-left:1.2rem;font-size:0.84rem">
+                            <div style="display:flex;flex-direction:column;gap:0.4rem;margin-top:0.45rem;font-size:0.84rem">
                               ${lastAutoPriceUpdates
-                                .map(
-                                  (u) =>
-                                    `<li><strong>${esc(u.title)}</strong>: ${formatPrice(u.oldPrice)} → <strong>${formatPrice(u.newPrice)}</strong>${u.hitTarget ? ' <span class="badge badge-deal">Target Hit!</span>' : ''}</li>`
-                                )
+                                .map((u) => {
+                                  const book = u.bookId ? store.getBook(u.bookId) : null;
+                                  const amz =
+                                    amazonUrl(book) ||
+                                    (u.amazonAsin ? `https://www.amazon.co.uk/dp/${encodeURIComponent(u.amazonAsin)}` : null);
+                                  const isOwned = book?.ownership === 'owned';
+                                  return `<div style="display:flex;justify-content:space-between;align-items:center;gap:0.65rem;flex-wrap:wrap">
+                                    <div>
+                                      <strong>${esc(u.title)}</strong>: ${formatPrice(u.oldPrice)} → <strong>${formatPrice(u.newPrice)}</strong>${u.hitTarget ? ' <span class="badge badge-deal">Target Hit!</span>' : ''}
+                                    </div>
+                                    <span style="white-space:nowrap;display:inline-flex;gap:0.35rem;align-items:center">
+                                      ${amz ? `<a class="btn btn-xs" href="${esc(amz)}" target="_blank" rel="noopener">Buy on Kindle ↗</a>` : ''}
+                                      ${
+                                        book
+                                          ? isOwned
+                                            ? `<button class="btn btn-xs btn-owned-done" type="button" disabled title="Already owned">Owned</button>`
+                                            : `<button class="btn btn-ok btn-xs" type="button" data-action="owned" data-id="${esc(book.id)}">Mark Owned</button>`
+                                          : ''
+                                      }
+                                    </span>
+                                  </div>`;
+                                })
                                 .join('')}
-                            </ul>
+                            </div>
                           </div>`
                         : ''
                     }
@@ -364,7 +382,12 @@ export function renderWishlist(container, ctx) {
 
     const cmp = compareAmazonWishlist(amazonParsedItems, store.data.books);
     if (cmp.priceChanges.length > 0) {
+      const matchedAsinByBookId = new Map(
+        cmp.matched.map((m) => [m.book.id, m.amazonItem?.asin || null])
+      );
       lastAutoPriceUpdates = cmp.priceChanges.map((p) => ({
+        bookId: p.book.id,
+        amazonAsin: matchedAsinByBookId.get(p.book.id) || p.book.amazon_asin || null,
         title: p.book.title,
         oldPrice: p.oldPrice,
         newPrice: p.newPrice,
