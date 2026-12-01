@@ -29,7 +29,7 @@ const DEFAULT_FILTERS = {
   ownership: 'all',
   type: 'all',
   seriesId: 'all',
-  category: 'all',
+  readAgainOnly: false,
   recommender: 'all',
   readYear: 'all',
   includeBacklog: false,
@@ -82,9 +82,6 @@ export function renderBooks(container, ctx) {
   const recommenders = [...new Set(allBooks.map((b) => b.recommended_by).filter(Boolean))].sort((a, b) =>
     a.localeCompare(b)
   );
-  const categories = [...new Set(allBooks.map((b) => b.category).filter(Boolean))].sort((a, b) =>
-    a.localeCompare(b)
-  );
   const readYears = [
     ...new Set(
       allBooks
@@ -105,7 +102,7 @@ export function renderBooks(container, ctx) {
     if (filterState.type === 'factual' && !b.is_factual) return false;
     if (filterState.type === 'fiction' && b.is_factual) return false;
     if (seriesFilterSet && !seriesFilterSet.has(b.series_id)) return false;
-    if (filterState.category !== 'all' && b.category !== filterState.category) return false;
+    if (filterState.readAgainOnly && !b.read_again) return false;
     if (filterState.recommender !== 'all' && b.recommended_by !== filterState.recommender) return false;
     if (filterState.readYear !== 'all' && !String(b.date_read || '').startsWith(filterState.readYear)) return false;
     if (qNorm) {
@@ -210,11 +207,6 @@ export function renderBooks(container, ctx) {
             .join('')}
         </select>
 
-        <select id="filter-category" class="select">
-          <option value="all">All Categories</option>
-          ${categories.map((c) => `<option value="${esc(c)}" ${filterState.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
-        </select>
-
         <select id="filter-recommender" class="select">
           <option value="all">All Recommenders</option>
           ${recommenders.map((r) => `<option value="${esc(r)}" ${filterState.recommender === r ? 'selected' : ''}>Rec: ${esc(r)}</option>`).join('')}
@@ -243,6 +235,11 @@ export function renderBooks(container, ctx) {
               </label>`
             : ''
         }
+
+        <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.84rem">
+          <input type="checkbox" id="filter-read-again" ${filterState.readAgainOnly ? 'checked' : ''} />
+          Read Again Only
+        </label>
 
         <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.84rem">
           <input type="checkbox" id="filter-backlog" ${filterState.includeBacklog ? 'checked' : ''} />
@@ -284,6 +281,7 @@ export function renderBooks(container, ctx) {
                       <td>
                         <span class="badge badge-${esc(b.status)}">${esc(statusLabel(b.status))}</span>
                         ${b.ownership === 'not_owned' ? `<span class="badge badge-wishlist">Wishlist</span>` : ''}
+                        ${b.read_again ? `<span class="badge badge-up_next">Read Again</span>` : ''}
                       </td>
                       <td>${sObj ? `${esc(sObj.name)}${b.series_order !== null ? ` #${b.series_order}` : ''}` : '<span class="muted">—</span>'}</td>
                       <td class="num">${formatPrice(b.current_price)}</td>
@@ -359,7 +357,6 @@ export function renderBooks(container, ctx) {
   bindSelect('#filter-ownership', 'ownership');
   bindSelect('#filter-type', 'type');
   bindSelect('#filter-series', 'seriesId');
-  bindSelect('#filter-category', 'category');
   bindSelect('#filter-recommender', 'recommender');
   bindSelect('#filter-readyear', 'readYear');
   bindSelect('#sort-by', 'sortBy');
@@ -376,6 +373,12 @@ export function renderBooks(container, ctx) {
     } catch {
       // ignore
     }
+    renderBooks(container, ctx);
+  });
+
+  root.querySelector('#filter-read-again')?.addEventListener('change', (e) => {
+    filterState.readAgainOnly = e.target.checked;
+    filterState.limit = 150;
     renderBooks(container, ctx);
   });
 

@@ -452,7 +452,7 @@ class LibraryStore extends EventTarget {
       target_price: null,
       price_checked_at: null,
       price_history: [],
-      category: null,
+      read_again: false,
       recommended_by: null,
       lent_to: null,
       abandon_reason: null,

@@ -24,7 +24,7 @@ export function openBookModal(bookId = null, prefill = {}, onSaved = null, toast
         amazon_legacy_code: '',
         current_price: '',
         target_price: '',
-        category: '',
+        read_again: false,
         recommended_by: '',
         lent_to: '',
         abandon_reason: '',
@@ -155,13 +155,11 @@ export function openBookModal(bookId = null, prefill = {}, onSaved = null, toast
               </select>
             </div>
 
-            <div class="form-field">
-              <label class="form-label" for="f-category">Category</label>
-              <input id="f-category" class="input" list="category-suggestions" placeholder="e.g. READ AGAIN, OTHER" value="${esc(book.category ?? '')}" />
-              <datalist id="category-suggestions">
-                <option value="READ AGAIN"></option>
-                <option value="OTHER"></option>
-              </datalist>
+            <div class="form-field" style="justify-content:flex-end;padding-bottom:0.35rem">
+              <label style="display:inline-flex;align-items:center;gap:0.45rem;font-weight:600;font-size:0.9rem;cursor:pointer">
+                <input id="f-read-again" type="checkbox" ${book.read_again ? 'checked' : ''} />
+                Read Again
+              </label>
             </div>
 
             <div class="form-field">
@@ -197,7 +195,7 @@ export function openBookModal(bookId = null, prefill = {}, onSaved = null, toast
               ? `<div style="margin-top:0.9rem;padding-top:0.75rem;border-top:1px solid var(--border)">
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem">
                     <span class="form-label" style="margin:0">Reading Sessions (${(book.reading_sessions || []).length})</span>
-                    <button id="btn-add-reread" class="btn btn-xs" type="button">+ Log Re-read Today</button>
+                    <button id="btn-add-reread" class="btn btn-xs" type="button" title="Log that you finished re-reading this book today">+ Log Re-read Today</button>
                   </div>
                   <div id="sessions-list" style="font-size:0.84rem" class="muted">
                     ${
@@ -388,7 +386,7 @@ export function openBookModal(bookId = null, prefill = {}, onSaved = null, toast
       current_price: priceRaw === '' ? null : Math.round(Number(priceRaw) * 100) / 100,
       target_price: targetRaw === '' ? null : Math.round(Number(targetRaw) * 100) / 100,
       list_scope: !seriesId || statusSel.value === 'read' ? 'library' : scopeSel.value,
-      category: modalRoot.querySelector('#f-category').value.trim() || null,
+      read_again: modalRoot.querySelector('#f-read-again').checked,
       recommended_by: modalRoot.querySelector('#f-rec').value.trim() || null,
       lent_to: modalRoot.querySelector('#f-lent').value.trim() || null,
       is_factual: modalRoot.querySelector('#f-factual').checked,

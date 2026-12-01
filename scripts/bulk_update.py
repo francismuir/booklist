@@ -241,7 +241,9 @@ def apply_bulk_update(
         status = status_raw if status_raw in VALID_STATUSES else "unread"
         price = parse_float(pick_col(rec, "price", "current_price"))
         asin = normalize_asin(pick_col(rec, "amazon_id", "amazon_asin", "asin"))
-        category = clean_str(pick_col(rec, "category")) or None
+        read_again = flag_set(pick_col(rec, "read_again", "read again")) or (
+            clean_str(pick_col(rec, "category")).upper() == "READ AGAIN"
+        )
         raw_note = clean_str(pick_col(rec, "notes", "note"))
         notes = "; ".join([x for x in [raw_note, omnibus_note] if x])
 
@@ -259,7 +261,7 @@ def apply_bulk_update(
             "status": status,
             "price": price,
             "asin": asin,
-            "category": category,
+            "read_again": read_again,
             "notes": notes,
         }
 
@@ -413,7 +415,7 @@ def apply_bulk_update(
             "target_price": None,
             "price_checked_at": now_iso if entry["price"] is not None else None,
             "price_history": [{"price": entry["price"], "checked_at": now_iso}] if entry["price"] is not None else [],
-            "category": entry["category"],
+            "read_again": entry["read_again"],
             "recommended_by": None,
             "lent_to": None,
             "abandon_reason": None,

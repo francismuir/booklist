@@ -82,7 +82,7 @@ export function renderStats(container, ctx) {
 
   // Lent / Read Again
   const lentBooks = books.filter((b) => b.lent_to);
-  const readAgain = books.filter((b) => b.category === 'READ AGAIN');
+  const readAgain = books.filter((b) => Boolean(b.read_again));
 
   // Maintenance counts
   const missingPubYear = books.filter((b) => b.pub_year === null || b.pub_year === undefined);
@@ -186,7 +186,7 @@ export function renderStats(container, ctx) {
         }
         ${
           readAgain.length
-            ? `<div class="muted" style="font-size:0.88rem"><strong>Marked READ AGAIN:</strong> ${readAgain
+            ? `<div class="muted" style="font-size:0.88rem"><strong>Marked Read Again:</strong> ${readAgain
                 .map((b) => `<a href="#" data-edit-book="${esc(b.id)}">${esc(b.title)}</a>`)
                 .join(' · ')}</div>`
             : ''
