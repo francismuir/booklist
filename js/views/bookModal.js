@@ -278,6 +278,15 @@ export function openBookModal(bookId = null, prefill = {}, onSaved = null, toast
     }
   });
 
+  // Ownership -> Owned clears current price field
+  const ownershipSel = modalRoot.querySelector('#f-ownership');
+  const priceInp = modalRoot.querySelector('#f-price');
+  ownershipSel?.addEventListener('change', () => {
+    if (ownershipSel.value === 'owned' && priceInp) {
+      priceInp.value = '';
+    }
+  });
+
   // Open Library lookup
   const olBtn = modalRoot.querySelector('#btn-ol-search');
   const olQuery = modalRoot.querySelector('#ol-query');

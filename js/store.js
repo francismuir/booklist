@@ -418,6 +418,13 @@ class LibraryStore extends EventTarget {
       if (next.status === 'read' || !next.series_id) {
         next.list_scope = 'library';
       }
+      if (
+        prev.ownership !== 'owned' &&
+        next.ownership === 'owned' &&
+        (payload.current_price === undefined || payload.current_price === prev.current_price)
+      ) {
+        next.current_price = null;
+      }
 
       if (payload.current_price !== undefined && payload.current_price !== prev.current_price && payload.current_price !== null) {
         next.price_checked_at = now;
@@ -486,7 +493,10 @@ class LibraryStore extends EventTarget {
     if (!b) return;
     b.status = 'reading';
     b.list_scope = 'library';
-    if (b.ownership === 'not_owned') b.ownership = 'owned';
+    if (b.ownership === 'not_owned') {
+      b.ownership = 'owned';
+      b.current_price = null;
+    }
     b.reading_sessions = [...(b.reading_sessions || []), { started_at: todayIso(), finished_at: null, outcome: 'reading', note: '' }];
     this.persistLocal(true);
   }
@@ -496,7 +506,10 @@ class LibraryStore extends EventTarget {
     if (!b) return;
     b.status = 'read';
     b.list_scope = 'library';
-    if (b.ownership === 'not_owned') b.ownership = 'owned';
+    if (b.ownership === 'not_owned') {
+      b.ownership = 'owned';
+      b.current_price = null;
+    }
     if (!b.date_read) b.date_read = finishedDate;
     const sessions = [...(b.reading_sessions || [])];
     const open = sessions.findLast((s) => s.outcome === 'reading');
@@ -533,6 +546,7 @@ class LibraryStore extends EventTarget {
     const b = this.getBook(id);
     if (!b) return;
     b.ownership = 'owned';
+    b.current_price = null;
     this.persistLocal(true);
   }
 
