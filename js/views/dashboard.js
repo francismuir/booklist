@@ -30,6 +30,7 @@ function renderReadingCard(book, seriesMap) {
         ${book.source && book.source !== 'kindle' ? `<span class="badge badge-unread">${esc(sourceLabel(book.source))}</span>` : ''}
         ${book.recommended_by ? `<span class="badge badge-unread">Rec: ${esc(book.recommended_by)}</span>` : ''}
       </div>
+      ${book.synopsis ? `<div class="book-card-synopsis" data-action="toggle-synopsis" role="button" tabindex="0" aria-expanded="false" title="Click to expand or collapse synopsis">${esc(book.synopsis)}</div>` : ''}
       <div class="book-actions">
         <button class="btn btn-ok btn-sm" data-action="finish" data-id="${esc(book.id)}">✓ Mark Read</button>
         <button class="btn btn-danger btn-sm" data-action="abandon" data-id="${esc(book.id)}">Abandon</button>
@@ -185,6 +186,7 @@ export function renderDashboard(container, ctx) {
                       ${currentPick.current_price !== null ? `<span class="badge badge-unread">${formatPrice(currentPick.current_price)}</span>` : ''}
                     </div>
                   </div>
+                  ${currentPick.synopsis ? `<div class="book-card-synopsis expanded" style="margin-top:0.55rem">${esc(currentPick.synopsis)}</div>` : ''}
                   ${currentPick.notes ? `<div class="muted" style="margin-top:0.45rem;font-size:0.86rem">Note: ${esc(currentPick.notes)}</div>` : ''}
                   <div class="book-actions">
                     <button class="btn btn-primary btn-sm" id="btn-pick-start" data-id="${esc(currentPick.id)}">Start Reading Now</button>
@@ -298,6 +300,11 @@ export function renderDashboard(container, ctx) {
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
     const { action, id } = btn.dataset;
+    if (action === 'toggle-synopsis') {
+      const expanded = btn.classList.toggle('expanded');
+      btn.setAttribute('aria-expanded', String(expanded));
+      return;
+    }
     if (action === 'finish') {
       store.markRead(id);
       ctx.toast('Marked as Read (date set to today)', 'ok');
@@ -313,5 +320,14 @@ export function renderDashboard(container, ctx) {
     } else if (action === 'edit') {
       ctx.openBookModal(id);
     }
+  });
+
+  root.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const el = e.target.closest('[data-action="toggle-synopsis"]');
+    if (!el) return;
+    e.preventDefault();
+    const expanded = el.classList.toggle('expanded');
+    el.setAttribute('aria-expanded', String(expanded));
   });
 }

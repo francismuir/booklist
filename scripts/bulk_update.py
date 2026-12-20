@@ -244,6 +244,7 @@ def apply_bulk_update(
         read_again = flag_set(pick_col(rec, "read_again", "read again")) or (
             clean_str(pick_col(rec, "category")).upper() == "READ AGAIN"
         )
+        synopsis = clean_str(pick_col(rec, "synopsis"))
         raw_note = clean_str(pick_col(rec, "notes", "note"))
         notes = "; ".join([x for x in [raw_note, omnibus_note] if x])
 
@@ -262,6 +263,7 @@ def apply_bulk_update(
             "price": price,
             "asin": asin,
             "read_again": read_again,
+            "synopsis": synopsis,
             "notes": notes,
         }
 
@@ -374,6 +376,8 @@ def apply_bulk_update(
                 match["pub_year_confidence"] = "exact"
             if entry["owned"] and match.get("ownership") != "owned":
                 match["ownership"] = "owned"
+            if entry["synopsis"] and not (match.get("synopsis") or "").strip():
+                match["synopsis"] = entry["synopsis"]
             if entry["notes"] and entry["notes"] not in (match.get("notes") or ""):
                 match["notes"] = "; ".join([x for x in [match.get("notes"), entry["notes"]] if x])
             matched_updates.append(
@@ -419,6 +423,7 @@ def apply_bulk_update(
             "recommended_by": None,
             "lent_to": None,
             "abandon_reason": None,
+            "synopsis": entry["synopsis"],
             "notes": entry["notes"],
         }
         next_num += 1

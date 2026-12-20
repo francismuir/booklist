@@ -1,4 +1,4 @@
-import { searchBookMetadata } from '../openlibrary.js';
+import { fetchOpenLibrarySynopsis, lookupSynopsisForBook, searchBookMetadata } from '../openlibrary.js';
 import { store } from '../store.js';
 import { amazonUrl, esc, formatDate, formatPrice, getOrderedSeriesOptions, parseAmazonInput, todayIso } from '../utils.js';
 
@@ -28,6 +28,7 @@ export function openBookModal(bookId = null, prefill = {}, onSaved = null, toast
         recommended_by: '',
         lent_to: '',
         abandon_reason: '',
+        synopsis: '',
         notes: '',
         price_history: [],
         ...prefill,
@@ -185,6 +186,14 @@ export function openBookModal(bookId = null, prefill = {}, onSaved = null, toast
             </div>
 
             <div class="form-field span-2">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem">
+                <label class="form-label" for="f-synopsis" style="margin:0">Synopsis</label>
+                <button id="btn-fetch-synopsis" class="btn btn-xs" type="button">Fetch Synopsis</button>
+              </div>
+              <textarea id="f-synopsis" class="textarea" rows="3" placeholder="Brief 1–2 sentence synopsis of the book…">${esc(book.synopsis ?? '')}</textarea>
+            </div>
+
+            <div class="form-field span-2">
               <label class="form-label" for="f-notes">Notes</label>
               <textarea id="f-notes" class="textarea" rows="2">${esc(book.notes ?? '')}</textarea>
             </div>
@@ -316,6 +325,19 @@ export function openBookModal(bookId = null, prefill = {}, onSaved = null, toast
           modalRoot.querySelector('#f-title').value = hit.title;
           if (hit.author) modalRoot.querySelector('#f-author').value = hit.author;
           if (hit.pub_year) modalRoot.querySelector('#f-pub-year').value = hit.pub_year;
+          const synopsisEl = modalRoot.querySelector('#f-synopsis');
+          if (synopsisEl && !synopsisEl.value.trim()) {
+            if (hit.synopsis) {
+              synopsisEl.value = hit.synopsis;
+            } else if (hit.work_key) {
+              fetchOpenLibrarySynopsis(hit.work_key).then((syn) => {
+                const liveEl = modalRoot.querySelector('#f-synopsis');
+                if (syn && liveEl && !liveEl.value.trim()) {
+                  liveEl.value = syn;
+                }
+              });
+            }
+          }
           olResults.classList.add('hidden');
         });
       });
@@ -327,6 +349,29 @@ export function openBookModal(bookId = null, prefill = {}, onSaved = null, toast
     if (e.key === 'Enter') {
       e.preventDefault();
       runOlSearch();
+    }
+  });
+
+  // Fetch Synopsis button
+  const fetchSynBtn = modalRoot.querySelector('#btn-fetch-synopsis');
+  fetchSynBtn?.addEventListener('click', async () => {
+    const title = modalRoot.querySelector('#f-title').value.trim();
+    const author = modalRoot.querySelector('#f-author').value.trim();
+    if (!title) {
+      toast('Enter a title first', 'error');
+      return;
+    }
+    fetchSynBtn.disabled = true;
+    fetchSynBtn.textContent = 'Fetching…';
+    const res = await lookupSynopsisForBook(title, author);
+    fetchSynBtn.disabled = false;
+    fetchSynBtn.textContent = 'Fetch Synopsis';
+    const synopsisEl = modalRoot.querySelector('#f-synopsis');
+    if (res?.synopsis && synopsisEl) {
+      synopsisEl.value = res.synopsis;
+      toast(`Synopsis fetched from ${res.source}`, 'ok');
+    } else {
+      toast('No synopsis found online — you can enter one manually.', 'error');
     }
   });
 
@@ -400,6 +445,7 @@ export function openBookModal(bookId = null, prefill = {}, onSaved = null, toast
       lent_to: modalRoot.querySelector('#f-lent').value.trim() || null,
       is_factual: modalRoot.querySelector('#f-factual').checked,
       abandon_reason: modalRoot.querySelector('#f-abandon-reason').value.trim() || null,
+      synopsis: modalRoot.querySelector('#f-synopsis').value.trim(),
       notes: modalRoot.querySelector('#f-notes').value.trim(),
       ...(existing ? { reading_sessions: book.reading_sessions } : {}),
     };

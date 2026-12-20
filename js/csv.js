@@ -257,6 +257,7 @@ export function exportFullLibraryCsv(books, series) {
     'read_again',
     'recommended_by',
     'lent_to',
+    'synopsis',
     'notes',
   ];
   const rows = books.map((b) => [
@@ -279,6 +280,7 @@ export function exportFullLibraryCsv(books, series) {
     b.read_again ? '1' : '',
     b.recommended_by ?? '',
     b.lent_to ?? '',
+    b.synopsis ?? '',
     b.notes ?? '',
   ]);
   return serializeCsv(headers, rows);

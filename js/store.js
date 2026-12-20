@@ -463,6 +463,7 @@ class LibraryStore extends EventTarget {
       recommended_by: null,
       lent_to: null,
       abandon_reason: null,
+      synopsis: '',
       notes: '',
       ...payload,
     };

@@ -107,7 +107,7 @@ export function renderBooks(container, ctx) {
     if (filterState.readYear !== 'all' && !String(b.date_read || '').startsWith(filterState.readYear)) return false;
     if (qNorm) {
       const sName = b.series_id ? seriesMap.get(b.series_id)?.name || '' : '';
-      const hay = normText(`${b.author} ${b.title} ${sName} ${b.notes || ''} ${b.recommended_by || ''}`);
+      const hay = normText(`${b.author} ${b.title} ${sName} ${b.synopsis || ''} ${b.notes || ''} ${b.recommended_by || ''}`);
       if (!hay.includes(qNorm)) return false;
     }
     return true;
@@ -183,7 +183,7 @@ export function renderBooks(container, ctx) {
       </div>
 
       <div class="filters-bar" style="margin-bottom:0">
-        <input id="books-search" class="input search-input" type="search" placeholder="Search author, title, series, notes…" value="${esc(filterState.q)}" />
+        <input id="books-search" class="input search-input" type="search" placeholder="Search author, title, series, synopsis, notes…" value="${esc(filterState.q)}" />
 
         <select id="filter-ownership" class="select">
           <option value="all" ${filterState.ownership === 'all' ? 'selected' : ''}>Owned: All</option>
@@ -273,7 +273,8 @@ export function renderBooks(container, ctx) {
                     return `<tr>
                       <td>
                         <div style="font-weight:600">${esc(b.title)}</div>
-                        ${b.notes ? `<div class="muted" style="font-size:0.78rem">${esc(b.notes)}</div>` : ''}
+                        ${b.synopsis ? `<div class="book-synopsis" data-action="toggle-synopsis" role="button" tabindex="0" aria-expanded="false" title="Click to expand or collapse synopsis">${esc(b.synopsis)}</div>` : ''}
+                        ${b.notes ? `<div class="book-note">${b.synopsis ? 'Note: ' : ''}${esc(b.notes)}</div>` : ''}
                       </td>
                       <td>${esc(b.author)}</td>
                       <td class="num">${b.pub_year ?? '<span class="muted">—</span>'}</td>
@@ -404,6 +405,11 @@ export function renderBooks(container, ctx) {
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
     const { action, id } = btn.dataset;
+    if (action === 'toggle-synopsis') {
+      const expanded = btn.classList.toggle('expanded');
+      btn.setAttribute('aria-expanded', String(expanded));
+      return;
+    }
     if (action === 'owned') {
       store.markOwned(id);
       ctx.toast('Marked as owned', 'ok');
@@ -422,5 +428,14 @@ export function renderBooks(container, ctx) {
     } else if (action === 'edit') {
       ctx.openBookModal(id);
     }
+  });
+
+  root.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const el = e.target.closest('[data-action="toggle-synopsis"]');
+    if (!el) return;
+    e.preventDefault();
+    const expanded = el.classList.toggle('expanded');
+    el.setAttribute('aria-expanded', String(expanded));
   });
 }

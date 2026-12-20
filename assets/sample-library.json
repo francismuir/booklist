@@ -48,6 +48,7 @@
       "recommended_by": null,
       "lent_to": null,
       "abandon_reason": null,
+      "synopsis": "When a secret brotherhood summons a dragon to terrorise Ankh-Morpork, Captain Sam Vimes and the underfunded Night Watch must solve the mystery before the city burns.",
       "notes": "Demo book — connect your private GitHub data repo in Sync & Data."
     },
     {
@@ -76,6 +77,7 @@
       "recommended_by": null,
       "lent_to": null,
       "abandon_reason": null,
+      "synopsis": "New recruits join Ankh-Morpork's City Watch just as a mysterious, deadly weapon begins claiming victims across the city.",
       "notes": ""
     },
     {
@@ -104,6 +106,7 @@
       "recommended_by": "Demo",
       "lent_to": null,
       "abandon_reason": null,
+      "synopsis": "An accessible, witty tour through the history of science, from the Big Bang and geology to biology and the improbable rise of life on Earth.",
       "notes": ""
     },
     {
@@ -132,6 +135,7 @@
       "recommended_by": null,
       "lent_to": null,
       "abandon_reason": null,
+      "synopsis": "Mathematician Hannah Fry explores how algorithms shape everyday decisions across justice, medicine, transport, and data, and where human judgement still matters.",
       "notes": ""
     },
     {
@@ -160,6 +164,7 @@
       "recommended_by": null,
       "lent_to": null,
       "abandon_reason": null,
+      "synopsis": "In 1903 London, ambitious young railway cleaner Jim Stringer is drawn into a sinister conspiracy on the line that carries the dead to Brookwood Cemetery.",
       "notes": ""
     }
   ]

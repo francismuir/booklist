@@ -370,6 +370,52 @@ button, input, select, textarea {
   gap: 0.4rem;
   margin-top: 0.65rem;
 }
+.book-synopsis {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+  margin-top: 0.2rem;
+  max-width: 46ch;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  cursor: pointer;
+}
+.book-synopsis:hover { color: var(--text); }
+.book-synopsis.expanded {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+.book-note {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-top: 0.2rem;
+  max-width: 46ch;
+}
+.book-card-synopsis {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+  margin-top: 0.45rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  cursor: pointer;
+}
+.book-card-synopsis:hover { color: var(--text); }
+.book-card-synopsis.expanded {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+  cursor: default;
+}
+.book-card-synopsis[data-action="toggle-synopsis"].expanded {
+  cursor: pointer;
+}
 
 /* Forms & Filters */
 .filters-bar {
