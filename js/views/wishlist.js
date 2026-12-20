@@ -296,15 +296,7 @@ export function renderWishlist(container, ctx) {
                         <td><span class="badge ${b.is_factual ? 'badge-factual' : 'badge-fiction'}">${b.is_factual ? 'Factual' : 'Fiction'}</span></td>
                         <td class="num">
                           <strong>${formatPrice(b.current_price)}</strong>
-                          ${
-                            (b.price_history || []).length > 1
-                              ? `<div class="muted" style="font-size:0.74rem;cursor:help" title="${esc(
-                                  b.price_history
-                                    .map((p) => `${formatPrice(p.price)} (${formatDate(p.checked_at)})`)
-                                    .join(' → ')
-                                )}">${b.price_history.length} prices</div>`
-                              : ''
-                          }
+                          ${(b.price_history || []).length > 1 ? `<div class="muted" style="font-size:0.74rem">${b.price_history.length} prices</div>` : ''}
                         </td>
                         <td class="num">
                           <input class="input" style="width:74px;padding:0.2rem 0.35rem;text-align:right" type="number" step="0.01" min="0" placeholder="—" value="${b.target_price ?? ''}" data-target-id="${esc(b.id)}" />
